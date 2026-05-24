@@ -3,6 +3,15 @@ import requests
 import websockets
 
 
+def _get_or_create_event_loop():
+    try:
+        return asyncio.get_event_loop()
+    except RuntimeError:
+        event_loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(event_loop)
+        return event_loop
+
+
 class CPGQLSTransport:
 
     def __init__(self):
@@ -32,7 +41,7 @@ class CPGQLSClient:
         if not isinstance(server_endpoint, str):
             raise ValueError("server_endpoint parameter has to be a string")
 
-        self._loop = asyncio.get_event_loop() if not event_loop else event_loop
+        self._loop = _get_or_create_event_loop() if event_loop is None else event_loop
         self._transport = CPGQLSTransport() if not transport else transport
         self._endpoint = server_endpoint.rstrip("/")
         self._auth_creds = auth_credentials

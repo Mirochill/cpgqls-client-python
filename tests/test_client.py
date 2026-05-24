@@ -92,6 +92,21 @@ def test_basic_execution():
     assert result == post_response_mock.json()
 
 
+def test_client_creates_event_loop_when_current_thread_has_none():
+    asyncio.set_event_loop(None)
+    client = None
+
+    try:
+        client = CPGQLSClient("localhost:8080", transport=Mock())
+
+        assert isinstance(client._loop, asyncio.AbstractEventLoop)
+        assert asyncio.get_event_loop() is client._loop
+    finally:
+        if client is not None:
+            client._loop.close()
+        asyncio.set_event_loop(None)
+
+
 def test_get_response_not_200():
     event_loop = asyncio.new_event_loop()
     conn = MockCPGQLTransportConnection("connected", "received")
